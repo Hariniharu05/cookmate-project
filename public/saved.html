@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Saved Recipes</title>
+
+<style>
+body{
+  background:url("dashbg.jpg") center/cover no-repeat fixed;
+  color:white;
+  font-family:Segoe UI;
+}
+
+.container{
+  padding:30px;
+}
+
+h2{
+  text-align:center;
+}
+
+.cards{
+  display:flex;
+  flex-wrap:wrap;
+  gap:20px;
+  justify-content:center;
+}
+
+.card{
+  width:200px;
+  background:rgba(0,0,0,0.7);
+  border-radius:15px;
+  overflow:hidden;
+  cursor:pointer;
+}
+
+.card img{
+  width:100%;
+  height:130px;
+  object-fit:cover;
+}
+
+.card p{
+  text-align:center;
+  padding:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>❤️ Saved Recipes</h2>
+  <div class="cards" id="savedList"></div>
+</div>
+
+<script>
+const saved = JSON.parse(localStorage.getItem("savedRecipes")) || [];
+const list = document.getElementById("savedList");
+
+if(saved.length === 0){
+  list.innerHTML = "<p>No saved recipes yet</p>";
+}
+
+saved.forEach(recipe=>{
+  const div = document.createElement("div");
+  div.className="card";
+  div.innerHTML = `
+    <img src="${recipe.image}">
+    <p>${recipe.name}</p>
+  `;
+  div.onclick = ()=>{
+    localStorage.setItem("selectedRecipe", JSON.stringify(recipe));
+    window.location.href="recipe.html";
+  };
+  list.appendChild(div);
+});
+</script>
+
+</body>
+</html>

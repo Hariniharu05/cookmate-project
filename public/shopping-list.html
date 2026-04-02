@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Shopping List - CookMate</title>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; background: #f4f4f4; margin: 0; }
+    .list-container { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); max-width: 500px; margin: 20px auto; }
+    h2 { color: #333; text-align: center; margin-top: 0; }
+    .item { display: flex; justify-content: space-between; padding: 12px; border-bottom: 1px solid #eee; align-items: center; }
+    .price-tag { font-weight: bold; color: #333; }
+    .total-section { margin-top: 20px; padding-top: 15px; border-top: 2px solid #812082; display: flex; justify-content: space-between; font-weight: bold; font-size: 18px; color: #812082; }
+    .remove-btn { background: #ff4d4d; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; margin-left: 10px; }
+    .order-btn { background: #812082; color: white; width: 100%; margin-top: 20px; padding: 15px; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 16px; }
+    .clear-btn { background: transparent; color: #888; width: 100%; margin-top: 15px; padding: 8px; border: 1px solid #ddd; border-radius: 8px; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <button onclick="window.location.href='dashboard.html'">⬅ Back</button>
+  
+  <div class="list-container">
+    <h2>🛒 My Shopping List</h2>
+    <div id="shoppingItems"></div>
+    
+    <div class="total-section">
+      <span>Total Amount:</span>
+      <span id="totalAmount">₹0</span>
+    </div>
+    
+    <button class="order-btn" onclick="orderNow()">⚡ Order via Zepto (Demo)</button>
+    <button class="clear-btn" onclick="clearAll()">Clear All Items</button>
+  </div>
+
+  <script>
+    // Shopping List-la data-vai pair panni store panna variable
+    let currentListData = [];
+
+    function loadItems() {
+      const items = JSON.parse(localStorage.getItem("shoppingList")) || [];
+      const container = document.getElementById("shoppingItems");
+      const totalDisplay = document.getElementById("totalAmount");
+      
+      container.innerHTML = "";
+      let total = 0;
+      currentListData = []; // Reset list data
+
+      if (items.length === 0) {
+        container.innerHTML = "<p style='text-align:center; color:#999;'>Your list is empty!</p>";
+        totalDisplay.innerText = "₹0";
+      } else {
+        items.forEach((item, index) => {
+          // Ovvoru item-kum oru price generate panni save panrom
+          const itemPrice = Math.floor(Math.random() * (60 - 20) + 20); 
+          total += itemPrice;
+          
+          // Data-vai store panrom
+          currentListData.push({ name: item, price: itemPrice });
+          
+          const div = document.createElement("div");
+          div.className = "item";
+          div.innerHTML = `
+            <span>${item}</span>
+            <div>
+              <span class="price-tag">₹${itemPrice}</span>
+              <button class="remove-btn" onclick="removeItem(${index})">Remove</button>
+            </div>
+          `;
+          container.appendChild(div);
+        });
+        totalDisplay.innerText = "₹" + total;
+      }
+    }
+
+    function removeItem(index) {
+      let items = JSON.parse(localStorage.getItem("shoppingList")) || [];
+      items.splice(index, 1);
+      localStorage.setItem("shoppingList", JSON.stringify(items));
+      loadItems();
+    }
+
+    function orderNow() {
+      if(currentListData.length === 0) {
+        alert("Your list is empty!");
+        return;
+      }
+      // Accurate-ana data-vai checkout-kku anupprom
+      localStorage.setItem("zeptoCheckoutData", JSON.stringify(currentListData));
+      window.location.href = "zepto-fake.html";
+    }
+
+    function clearAll() {
+      if(confirm("Clear all items?")) {
+        localStorage.removeItem("shoppingList");
+        loadItems();
+      }
+    }
+
+    window.onload = loadItems;
+  </script>
+</body>
+</html>

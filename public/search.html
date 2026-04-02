@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Cook Mate – Dashboard</title>
+
+<style>
+body{
+  margin:0;
+  font-family: Arial;
+  background-image:url('bg.jpg');
+  background-size:cover;
+  background-position:center;
+}
+
+.container{
+  backdrop-filter: blur(3px);
+  background: rgba(0,0,0,0.6);
+  color:white;
+  width:400px;
+  padding:25px;
+  border-radius:15px;
+  margin:80px auto;
+  text-align:center;
+}
+
+input{
+  width:100%;
+  padding:10px;
+  border-radius:8px;
+  border:none;
+}
+
+button{
+  width:100%;
+  padding:10px;
+  margin-top:12px;
+  border-radius:20px;
+  border:none;
+  font-weight:bold;
+  background:linear-gradient(to right,#ffb84d,#ff8c00);
+}
+
+#result{
+  margin-top:15px;
+  text-align:left;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>🍳 Cook Mate – Recipe Finder</h2>
+
+  <input type="text" id="ing" placeholder="Enter ingredient (e.g., tomato, egg)">
+  <button onclick="findRecipe()">SEARCH RECIPE</button>
+
+  <div id="result"></div>
+
+</div>
+
+<script>
+function findRecipe(){
+  let ing = document.getElementById("ing").value.toLowerCase();
+
+  if(ing==""){
+    alert("Please enter ingredient");
+    return;
+  }
+
+  let recipes = "";
+
+  if(ing.includes("tomato")){
+    recipes = `
+      • Tomato Rice<br>
+      • Tomato Soup<br>
+      • Tomato Chutney
+    `;
+  }
+  else if(ing.includes("egg")){
+    recipes = `
+      • Egg Curry<br>
+      • Egg Fried Rice<br>
+      • Omelette
+    `;
+  }
+  else if(ing.includes("potato")){
+    recipes = `
+      • Potato Fry<br>
+      • Aloo Paratha<br>
+      • Potato Curry
+    `;
+  }
+  else{
+    recipes = "No recipe found 😔";
+  }
+
+  document.getElementById("result").innerHTML = recipes;
+}
+</script>
+
+</body>
+</html>

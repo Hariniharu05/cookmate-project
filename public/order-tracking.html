@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Live Track - CookMate x Zepto</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; margin: 0; background: #f4f7f6; overflow-x: hidden; }
+    .header { background: #812082; color: white; padding: 15px; text-align: center; font-weight: bold; }
+    #map { height: 350px; width: 100%; position: relative; z-index: 1; }
+    
+    .container { padding: 20px; max-width: 480px; margin: auto; position: relative; z-index: 10; }
+    .status-card { background: white; padding: 20px; border-radius: 25px; box-shadow: 0 8px 25px rgba(0,0,0,0.15); margin-top: -60px; }
+    
+    .zepto-tag { background: #3e007d; color: white; padding: 4px 10px; border-radius: 5px; font-size: 12px; font-weight: bold; display: inline-block; margin-bottom: 10px; }
+    .time-left { color: #ff3269; font-size: 32px; font-weight: bold; text-align: center; }
+    
+    .tracking-list { list-style: none; padding: 0; margin: 20px 0; }
+    .tracking-item { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; opacity: 0.3; transition: 0.5s; font-size: 14px; }
+    .active { opacity: 1; color: #812082; font-weight: bold; }
+    .dot { width: 12px; height: 12px; background: #ddd; border-radius: 50%; }
+    .active .dot { background: #812082; box-shadow: 0 0 8px #812082; }
+
+    .partner-card { background: #fdf6ff; padding: 15px; border-radius: 15px; border: 1px solid #ebd9eb; margin-top: 15px; }
+    .partner-info { display: flex; align-items: center; gap: 12px; margin-bottom: 15px; }
+    .action-buttons { display: flex; gap: 10px; }
+    .btn { flex: 1; border: none; padding: 12px; border-radius: 10px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .call-btn { background: #812082; color: white; }
+    .chat-btn { background: white; color: #812082; border: 1px solid #812082; }
+
+    #fakeCall { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: #000; z-index: 3000; flex-direction: column; align-items: center; color: white; padding-top: 80px; }
+    .call-btn-circle { width: 70px; height: 70px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px; cursor: pointer; }
+
+    #chatWindow { display: none; position: fixed; bottom: 20px; right: 20px; width: 300px; height: 400px; background: white; z-index: 4000; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.2); flex-direction: column; overflow: hidden; }
+    .chat-header { background: #812082; color: white; padding: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .chat-messages { flex: 1; padding: 10px; overflow-y: auto; font-size: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .msg { padding: 8px 12px; border-radius: 10px; max-width: 80%; }
+    .msg.bot { background: #f1f1f1; align-self: flex-start; }
+    .msg.user { background: #812082; color: white; align-self: flex-end; }
+    .chat-input { display: flex; padding: 10px; border-top: 1px solid #ddd; }
+    .chat-input input { flex: 1; border: 1px solid #ddd; border-radius: 5px; padding: 5px 10px; outline: none; }
+  </style>
+</head>
+<body>
+
+<div class="header">Live Tracking - Your Address</div>
+<div id="map"></div>
+
+<div class="container">
+  <div class="status-card">
+    <div class="zepto-tag">⚡ ZEPTO NOW</div>
+    <div class="time-left" id="timer">10:00</div>
+    <ul class="tracking-list">
+      <li class="tracking-item active" id="s1"><div class="dot"></div> Ingredients picked from Zepto</li>
+      <li class="tracking-item active" id="s2"><div class="dot"></div> Partner moving to your address</li>
+      <li class="tracking-item" id="s3"><div class="dot"></div> Arriving in 2 mins</li>
+    </ul>
+
+    <div class="partner-card">
+      <div class="partner-info">
+        <div style="font-size: 35px;">🚴‍♂️</div>
+        <div style="flex: 1;">
+          <p style="margin:0; font-weight: bold;" id="pName">Selvam R. (4.9 ⭐)</p>
+          <p style="margin:0; font-size: 12px; color: #666;" id="pBike">Hero Splendor | TN 01 AB 1234</p>
+        </div>
+      </div>
+      <div class="action-buttons">
+        <button class="btn call-btn" onclick="openCall()">📞 Call</button>
+        <button class="btn chat-btn" onclick="openChat()">💬 Chat</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="fakeCall">
+    <div style="font-size: 80px; margin-bottom: 20px;">🚴‍♂️</div>
+    <h2 id="cName">Partner</h2>
+    <p id="callStatus">Incoming Call...</p>
+    <div style="margin-top: 100px; display: flex; gap: 50px;" id="callControls">
+        <div onclick="closeCall()" class="call-btn-circle" style="background: #ff3b30;">✖</div>
+        <div onclick="attendCall()" class="call-btn-circle" style="background: #4cd964;">✔</div>
+    </div>
+</div>
+
+<div id="chatWindow">
+    <div class="chat-header">
+        <span id="chatTitle">Chat</span>
+        <span style="cursor:pointer" onclick="closeChat()">✖</span>
+    </div>
+    <div class="chat-messages" id="chatMsgs">
+        <div class="msg bot">Hello! I'm on the way with your Zepto order.</div>
+    </div>
+    <div class="chat-input">
+        <input type="text" id="userInput" placeholder="Type a message...">
+        <button onclick="sendMessage()" style="border:none; background:none; color:#812082; font-weight:bold; cursor:pointer">Send</button>
+    </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  let map, partnerMarker;
+  const partners = [
+    { name: "Selvam R.", bike: "Hero Splendor | TN 01 AB 1234", rating: "4.9" },
+    { name: "Karthik S.", bike: "TVS Apache | TN 07 CD 5678", rating: "4.8" },
+    { name: "Vignesh M.", bike: "Honda Shine | TN 10 EF 9012", rating: "4.7" }
+  ];
+  let selected = partners[Math.floor(Math.random() * partners.length)];
+
+  async function getCoordinates(address) {
+    // Real address to Latitude/Longitude conversion (OpenStreetMap API)
+    try {
+      const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}`  );
+      const data = await response.json();
+      if (data.length > 0) {
+        return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
+      }
+    } catch (e) { console.error("Geocoding failed", e); }
+    return null;
+  }
+
+  async function initMap() {
+    // Neenga address page-la saved panna address-ai edukkum
+    let userAddress = localStorage.getItem("deliveryAddress") || "Chennai, Tamil Nadu";
+    let coords = await getCoordinates(userAddress);
+
+    // Address kidaikala na current location use pannum
+    if(!coords) {
+        navigator.geolocation.getCurrentPosition((pos) => {
+            setupMap(pos.coords.latitude, pos.coords.longitude);
+        });
+    } else {
+        setupMap(coords.lat, coords.lng);
+    }
+  }
+
+  function setupMap(lat, lng) {
+    map = L.map('map').setView([lat, lng], 15);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+    const homeIcon = L.divIcon({ html: '<div style="font-size:30px">🏠</div>', className: '' });
+    L.marker([lat, lng], {icon: homeIcon}).addTo(map).bindPopup("Delivery Address").openPopup();
+
+    const bikeIcon = L.divIcon({ html: '<div style="font-size:30px">🛵</div>', className: '' });
+    // Zepto store unga address-ku romba near-ah irukkura maadhiri start aagum
+    let bikeLat = lat + 0.005; 
+    let bikeLng = lng + 0.005;
+    partnerMarker = L.marker([bikeLat, bikeLng], {icon: bikeIcon}).addTo(map);
+
+    let i = 0;
+    const interval = setInterval(() => {
+      bikeLat -= (0.005 / 200); 
+      bikeLng -= (0.005 / 200);
+      partnerMarker.setLatLng([bikeLat, bikeLng]);
+      i++; if (i >= 200) clearInterval(interval);
+    }, 1000);
+  }
+
+  window.onload = function() {
+    initMap();
+    document.getElementById('pName').innerText = `${selected.name} (${selected.rating} ⭐)`;
+    document.getElementById('pBike').innerText = selected.bike;
+    document.getElementById('cName').innerText = selected.name;
+    document.getElementById('chatTitle').innerText = "Chat with " + selected.name;
+    let timeLeft = 600;
+    setInterval(() => {
+      timeLeft--;
+      let m = Math.floor(timeLeft/60); let s = timeLeft%60;
+      document.getElementById('timer').innerText = `${m}:${s < 10 ? '0':''}${s}`;
+    }, 1000);
+  };
+
+  function openCall() { document.getElementById('fakeCall').style.display = 'flex'; }
+  function closeCall() { document.getElementById('fakeCall').style.display = 'none'; }
+  function attendCall() {
+      document.getElementById('callStatus').innerHTML = "Connected <br><br> <small><i>Partner: Hello, Zepto delivery. I am reaching your address in 2 mins!</i></small>";
+      document.getElementById('callControls').innerHTML = '<div onclick="closeCall()" class="call-btn-circle" style="background: #ff3b30; margin: auto;">✖</div>';
+  }
+
+  function openChat() { document.getElementById('chatWindow').style.display = 'flex'; }
+  function closeChat() { document.getElementById('chatWindow').style.display = 'none'; }
+  function sendMessage() {
+      const input = document.getElementById('userInput');
+      if(input.value.trim() === "") return;
+      const msgDiv = document.createElement('div');
+      msgDiv.className = "msg user";
+      msgDiv.innerText = input.value;
+      document.getElementById('chatMsgs').appendChild(msgDiv);
+      input.value = "";
+      setTimeout(() => {
+          const botDiv = document.createElement('div');
+          botDiv.className = "msg bot";
+          botDiv.innerText = "Sure, I am on the way!";
+          document.getElementById('chatMsgs').appendChild(botDiv);
+          document.getElementById('chatMsgs').scrollTop = document.getElementById('chatMsgs').scrollHeight;
+      }, 1000);
+  }
+</script>
+</body>
+</html>

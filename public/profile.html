@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Cook Mate - Profile</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      font-family: Arial;
+      /* Background-ai screen full-ah cover panna */
+      background: url('profile bg.jpg') no-repeat center center fixed;
+      background-size: cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .profile-box {
+      background: rgba(0,0,0,0.7);
+      padding: 30px;
+      width: 360px;
+      border-radius: 18px;
+      color: white;
+      /* Center-la irukka */
+      margin: auto; 
+    }
+
+    h2 { text-align: center; }
+    input { width: 100%; padding: 10px; margin: 8px 0; border: none; border-radius: 6px; box-sizing: border-box; }
+    .gender-box { display: flex; justify-content: space-around; margin: 15px 0; }
+    .gender { text-align: center; cursor: pointer; padding: 10px; border-radius: 12px; border: 2px solid transparent; }
+    .gender.active { border-color: #9e3d893d; background: rgba(255,183,3,0.15); }
+    .gender img { width: 55px; height: 55px; }
+    button { width: 100%; padding: 12px; background: #ff03b3; border: none; border-radius: 25px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+    .msg { text-align: center; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+<div class="profile-box">
+  <h2>Profile Details</h2>
+  <input id="fname" placeholder="First Name">
+  <input id="lname" placeholder="Last Name">
+  <input type="date" id="dob">
+  <input id="phone" placeholder="Phone Number">
+
+  <div class="gender-box">
+    <div class="gender" onclick="selectGender('male')" id="male">
+      <img src="https://cdn-icons-png.flaticon.com/512/4140/4140048.png">
+      <div>Male</div>
+    </div>
+    <div class="gender" onclick="selectGender('female')" id="female">
+      <img src="https://cdn-icons-png.flaticon.com/512/4140/4140047.png">
+      <div>Female</div>
+    </div>
+  </div>
+
+  <button onclick="saveProfile()">CONTINUE</button>
+  <div class="msg" id="msg"></div>
+</div>
+
+<script>
+let gender = "";
+function selectGender(g){
+  gender = g;
+  document.getElementById("male").classList.remove("active");
+  document.getElementById("female").classList.remove("active");
+  document.getElementById(g).classList.add("active");
+}
+
+function saveProfile(){
+  const fname = document.getElementById("fname").value.trim();
+  const lname = document.getElementById("lname").value.trim();
+  const dob = document.getElementById("dob").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const msg = document.getElementById("msg");
+
+  if(fname=="" || lname=="" || dob=="" || phone=="" || gender==""){
+    msg.style.color="red";
+    msg.innerText="Please enter all details";
+    return;
+  }
+
+  const profileData = { firstName: fname, lastName: lname, dob: dob, phone: phone, gender: gender };
+  localStorage.setItem("profile", JSON.stringify(profileData));
+
+  msg.style.color="lightgreen";
+  msg.innerText="Profile Saved Successfully";
+
+  setTimeout(()=>{ window.location.href="dashboard.html"; }, 1500);
+}
+</script>
+</body>
+</html>

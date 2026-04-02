@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Profile - CookMate</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #f4f4f4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .profile-card {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      width: 350px;
+      text-align: center;
+    }
+    .profile-card h2 { color: #333; border-bottom: 2px solid #ffb703; padding-bottom: 10px; }
+    .info-group { text-align: left; margin: 15px 0; }
+    .info-group label { font-weight: bold; color: #555; display: block; font-size: 14px; }
+    .info-group p { margin: 5px 0; font-size: 18px; color: #000; }
+    .back-btn {
+      background: #ffb703;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 20px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+<div class="profile-card">
+  <h2>My Profile Details</h2>
+  
+  <div class="info-group">
+    <label>Full Name</label>
+    <p id="dispName">Loading...</p>
+  </div>
+  
+  <div class="info-group">
+    <label>Date of Birth</label>
+    <p id="dispDob">Loading...</p>
+  </div>
+  
+  <div class="info-group">
+    <label>Phone Number</label>
+    <p id="dispPhone">Loading...</p>
+  </div>
+  
+  <div class="info-group">
+    <label>Gender</label>
+    <p id="dispGender">Loading...</p>
+  </div>
+
+  <button class="back-btn" onclick="window.location.href='dashboard.html'">Back to Dashboard</button>
+</div>
+
+<script>
+  // LocalStorage-la irundhu data-va edukrom
+  const data = localStorage.getItem("profile");
+  
+  if (data) {
+    const profile = JSON.parse(data);
+    document.getElementById("dispName").innerText = profile.firstName + " " + profile.lastName;
+    document.getElementById("dispDob").innerText = profile.dob;
+    document.getElementById("dispPhone").innerText = profile.phone;
+    document.getElementById("dispGender").innerText = profile.gender;
+  } else {
+    alert("No profile found! Redirecting to fill details.");
+    window.location.href = "profile.html";
+  }
+</script>
+
+</body>
+</html>

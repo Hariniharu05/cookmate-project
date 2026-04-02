@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Ratings - CookMate</title>
+  <style>
+    body { font-family: Arial; padding: 20px; background: #f4f4f4; }
+    .rating-item { background: white; padding: 15px; margin-bottom: 10px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .back-btn { background: #ffb703; border: none; padding: 10px; border-radius: 20px; cursor: pointer; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+  <button class="back-btn" onclick="window.location.href='dashboard.html'">⬅ Back to Dashboard</button>
+  <h2>⭐ My Recipe Ratings</h2>
+  <div id="ratingList"></div>
+
+  <script>
+    const ratings = JSON.parse(localStorage.getItem("userRatings")) || [];
+    const container = document.getElementById("ratingList");
+
+    if(ratings.length === 0) {
+      container.innerHTML = "<p>You haven't rated any recipes yet!</p>";
+    } else {
+      ratings.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "rating-item";
+        div.innerHTML = `<strong>${item.recipeName}</strong>: ${item.stars} ⭐ Stars`;
+        container.appendChild(div);
+      });
+    }
+  </script>
+</body>
+</html>

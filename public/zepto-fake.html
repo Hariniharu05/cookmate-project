@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Zepto Checkout</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{font-family:'Segoe UI';margin:0;background:hsl(192, 24%, 96%);}
+.container{max-width:500px;margin:auto;padding:15px;background:white;min-height:100vh;}
+
+.section{border:1px solid #eee;border-radius:12px;padding:15px;margin-bottom:15px;}
+
+input{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:8px;}
+
+.bill-row{display:flex;justify-content:space-between;margin:8px 0;font-size:14px;}
+
+.total-line{font-weight:bold;font-size:18px;border-top:2px solid #3e0b3e;padding-top:10px;color:#3e0b3e;margin-top:10px;}
+
+.place-order-btn{
+background:#3e0b3e;
+color:white;
+width:100%;
+padding:16px;
+border:none;
+border-radius:10px;
+font-weight:bold;
+cursor:pointer;
+}
+
+.pay-option{
+padding:10px;
+border:1px solid #ddd;
+margin:5px 0;
+border-radius:8px;
+cursor:pointer;
+}
+
+.full-overlay{
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:#ffffff;
+z-index:2000;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+text-align:center;
+}
+
+.success{
+font-size:70px;
+color:green;
+animation:pop 0.5s ease;
+}
+
+@keyframes pop{
+0%{transform:scale(0)}
+100%{transform:scale(1)}
+}
+</style>
+</head>
+
+<body>
+
+<!-- Processing -->
+<div id="processingOverlay" class="full-overlay">
+<h2>Processing Payment...</h2>
+</div>
+
+<!-- UPI PIN -->
+<div id="upiScreen" class="full-overlay">
+<h2>Enter UPI PIN</h2>
+<input id="upiPin" type="password" placeholder="Enter UPI PIN" style="width:200px;text-align:center;font-size:20px">
+<br><br>
+<button onclick="completePayment()">Pay</button>
+</div>
+
+<!-- CARD -->
+<div id="cardScreen" class="full-overlay">
+<h2>Pay with Card</h2>
+
+<input id="cardNumber" placeholder="Card Number">
+<input id="cardName" placeholder="Card Holder Name">
+<input id="cardExpiry" placeholder="Expiry (MM/YY)">
+<input id="cardCvv" placeholder="CVV">
+
+<br>
+
+<button onclick="payByCard()">Pay</button>
+</div>
+
+<!-- SUCCESS -->
+<div id="successScreen" class="full-overlay">
+<div class="success">✔</div>
+<h2>Payment Successful</h2>
+</div>
+
+<!-- COD -->
+<div id="codScreen" class="full-overlay">
+<h2>✔ Your Order Confirmed</h2>
+<p>Cash on Delivery Selected</p>
+</div>
+
+<div class="container">
+
+<div style="background:#3e0b3e;color:white;padding:15px;text-align:center;">
+Checkout
+</div>
+
+<div class="section">
+<h3>Delivery Address</h3>
+
+<input placeholder="Full Name">
+<input placeholder="Phone Number">
+<input placeholder="Flat / House Number">
+<input placeholder="Street Address">
+<input placeholder="Area / Landmark">
+<input placeholder="City">
+<input placeholder="State">
+</div>
+
+<div class="section">
+<h3>Payment Method</h3>
+
+<div class="pay-option">
+<input type="radio" name="pay" value="UPI" checked>
+UPI (GPay / PhonePe)
+</div>
+
+<div class="pay-option">
+<input type="radio" name="pay" value="Card">
+Credit / Debit Card
+</div>
+
+<div class="pay-option">
+<input type="radio" name="pay" value="COD">
+Cash on Delivery
+</div>
+
+</div>
+
+<div class="section">
+<h3>Bill Summary</h3>
+
+<div id="billDetails"></div>
+
+<div class="bill-row">
+<span>Delivery Charge</span>
+<span>₹30</span>
+</div>
+
+<div class="bill-row total-line">
+<span>To Pay</span>
+<span id="finalTotal">₹0</span>
+</div>
+
+</div>
+
+<button class="place-order-btn" onclick="startFinalProcessing()">
+Place Order
+</button>
+
+</div>
+
+<script>
+
+window.onload=function(){
+
+const data=JSON.parse(localStorage.getItem("zeptoCheckoutData"))||[];
+
+const billDetails=document.getElementById("billDetails");
+
+let itemsTotal=0;
+
+billDetails.innerHTML="";
+
+data.forEach(item=>{
+
+itemsTotal+=Number(item.price);
+
+billDetails.innerHTML+=`
+<div class="bill-row">
+<span>${item.name}</span>
+<span>₹${item.price}</span>
+</div>
+`;
+
+});
+
+let grandTotal=itemsTotal+30;
+
+document.getElementById("finalTotal").innerText="₹"+grandTotal;
+
+}
+
+function startFinalProcessing(){
+
+const method=document.querySelector('input[name="pay"]:checked').value;
+
+if(method==="UPI"){
+
+document.getElementById("upiScreen").style.display="flex";
+
+}
+
+else if(method==="Card"){
+
+document.getElementById("cardScreen").style.display="flex";
+
+}
+
+else{
+
+document.getElementById("codScreen").style.display="flex";
+
+setTimeout(()=>{
+
+window.location.href="order-tracking.html";
+
+},2000);
+
+}
+
+}
+
+function completePayment(){
+
+let pin=document.getElementById("upiPin").value;
+
+if(pin===""){
+alert("Enter UPI PIN");
+return;
+}
+
+document.getElementById("upiScreen").style.display="none";
+document.getElementById("processingOverlay").style.display="flex";
+
+setTimeout(()=>{
+
+document.getElementById("processingOverlay").style.display="none";
+document.getElementById("successScreen").style.display="flex";
+
+setTimeout(()=>{
+
+window.location.href="order-tracking.html";
+
+},2000);
+
+},2000);
+
+}
+
+function payByCard(){
+
+let number=document.getElementById("cardNumber").value;
+
+if(number===""){
+alert("Enter Card Details");
+return;
+}
+
+document.getElementById("cardScreen").style.display="none";
+document.getElementById("processingOverlay").style.display="flex";
+
+setTimeout(()=>{
+
+document.getElementById("processingOverlay").style.display="none";
+document.getElementById("successScreen").style.display="flex";
+
+setTimeout(()=>{
+
+window.location.href="order-tracking.html";
+
+},2000);
+
+},2000);
+
+}
+
+</script>
+
+</body>
+</html> 

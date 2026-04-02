@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Recipe Details - CookMate</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 20px; text-align: center; }
+    .container { background: white; max-width: 800px; margin: auto; padding: 20px; border-radius: 10px; box-shadow: 0 3px 8px rgba(0,0,0,0.2); }
+    img { width: 100%; max-height: 350px; object-fit: cover; border-radius: 10px; }
+    .video-container { margin-top: 20px; display: none; }
+    iframe { width: 100%; height: 315px; border-radius: 10px; border: none; }
+    .yt-search-btn { display: inline-block; margin-top: 15px; padding: 10px 20px; background: #FF0000; color: white; text-decoration: none; border-radius: 5px; font-weight: bold; }
+    button { padding: 10px 20px; margin-top:10px; background: orange; color:white; border:none; border-radius:5px; cursor:pointer; font-weight: bold; }
+    .rating { margin-top: 15px; font-size: 30px; cursor: pointer; color: gray; }
+    .rating span.active { color: gold; }
+    .success-message { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #28a745; color: white; padding: 12px 25px; border-radius: 6px; font-weight: bold; opacity: 0; transition: opacity 0.5s ease; z-index: 999; pointer-events: none; }
+    .success-message.show { opacity: 1; }
+    .steps-box { margin-top:20px; text-align:left; background: #fff3cd; padding:15px; border-radius:8px; min-height:100px; white-space: pre-wrap; line-height: 1.6; }
+    .loading { animation: blink 1s infinite; }
+    @keyframes blink { 0% { opacity: 0.3; } 50% { opacity: 1; } 100% { opacity: 0.3; } }
+    #ingredientsList li { cursor: pointer; padding: 5px; border-radius: 4px; }
+    #ingredientsList li:hover { background: #eee; }
+
+    /* AI Chat Box Style */
+    .ai-chat-box { margin: 20px auto; padding: 15px; background: #f0f0f0; border-radius: 10px; cursor: pointer; display: inline-block; border: 1px solid #ddd; transition: 0.3s; width: 80%; }
+    .ai-chat-box:hover { background: #e0e0e0; transform: translateY(-2px); }
+    .ai-icon { font-size: 24px; }
+    .ai-text { font-weight: bold; color: #812082; margin-top: 5px; }
+  </style>
+</head>
+<body>
+
+<div class="success-message" id="successMsg"></div>
+
+<div class="container">
+  <img id="recipeImage">
+  <h2 id="recipeName"></h2>
+  <button onclick="addToFavorite()">❤️ Add to Favorites</button>
+  <div class="rating" id="ratingStars">
+    <span onclick="rate(1)">★</span><span onclick="rate(2)">★</span><span onclick="rate(3)">★</span><span onclick="rate(4)">★</span><span onclick="rate(5)">★</span>
+  </div>
+
+  <div id="videoArea" class="video-container">
+    <h3>Watch Tutorial 🎥</h3>
+    <iframe id="youtubeFrame" src="" allowfullscreen></iframe>
+  </div>
+  <div id="searchArea" style="display:none;">
+    <a id="ytSearchLink" class="yt-search-btn" target="_blank">🔍 Search Tutorial on YouTube</a>
+  </div>
+
+
+  <h3>Servings: <input type="number" id="servingsInput" min="1" style="width: 50px; padding: 5px;"></h3>
+  <p style="font-size: 12px; color: gray;">(Click an ingredient to add to Shopping List 🛒)</p>
+  <ul id="ingredientsList" style="text-align: left; display: inline-block;"></ul>
+
+  <br>
+  <button onclick="generateSteps()">Generate AI Cooking Steps 🤖</button>
+  <h3>Cooking Steps</h3>
+  <div id="steps" class="steps-box"></div>
+</div>
+
+<script>
+const recipe = JSON.parse(localStorage.getItem("selectedRecipe"));
+if(!recipe){ window.location.href="dashboard.html"; }
+
+document.getElementById("recipeImage").src = recipe.image;
+document.getElementById("recipeName").innerText = recipe.name;
+
+if (recipe.url && recipe.url.includes("youtube.com/watch")) {
+    const videoId = recipe.url.split('v=')[1];
+    document.getElementById("youtubeFrame").src = `https://www.youtube.com/embed/${videoId}`;
+    document.getElementById("videoArea").style.display = "block";
+} else {
+    document.getElementById("searchArea").style.display = "block";
+    document.getElementById("ytSearchLink").href = `https://www.youtube.com/results?search_query=${recipe.name}+recipe`;
+}
+
+function displayIngredients(servings){
+  const list = document.getElementById("ingredientsList");
+  list.innerHTML = "";
+  const baseYield = recipe.yield || 1;
+  recipe.ingredients.forEach(item => {
+    let quantity = item.quantity || 1;
+    let newQty = (quantity / baseYield) * servings;
+    const li = document.createElement("li");
+    const text = `${newQty.toFixed(1)} ${item.measure || ""} ${item.food || item.text}`;
+    li.innerText = text;
+    
+    // 🛒 Shopping List Logic
+    li.onclick = function() {
+      let shopList = JSON.parse(localStorage.getItem("shoppingList")) || [];
+      if(!shopList.includes(text)) {
+        shopList.push(text);
+        localStorage.setItem("shoppingList", JSON.stringify(shopList));
+        showMessage("Added to Shopping List! 🛒");
+      } else { showMessage("Already in Shopping List!"); }
+    };
+    list.appendChild(li);
+  });
+}
+displayIngredients(recipe.yield || 1);
+document.getElementById("servingsInput").value = recipe.yield || 1;
+document.getElementById("servingsInput").oninput = (e) => displayIngredients(e.target.value);
+
+function addToFavorite(){
+  let favs = JSON.parse(localStorage.getItem("favorites")) || [];
+  if(!favs.some(f => f.name === recipe.name)) {
+    favs.push(recipe);
+    localStorage.setItem("favorites", JSON.stringify(favs));
+    showMessage("Added to Favorites! ❤️");
+  } else { showMessage("Already in Favorites!"); }
+}
+
+function rate(stars){
+  let ratings = JSON.parse(localStorage.getItem("userRatings")) || [];
+  ratings = ratings.filter(r => r.recipeName !== recipe.name);
+  ratings.push({ recipeName: recipe.name, stars: stars });
+  localStorage.setItem("userRatings", JSON.stringify(ratings));
+  document.querySelectorAll("#ratingStars span").forEach((s, i) => s.classList.toggle("active", i < stars));
+  showMessage("Rated " + stars + " stars ⭐");
+}
+
+function showMessage(text){
+  const m = document.getElementById("successMsg");
+  m.innerText = text; m.classList.add("show");
+  setTimeout(() => m.classList.remove("show"), 2000);
+}
+
+async function generateSteps() {
+    const box = document.getElementById("steps");
+    box.innerText = "Generating AI steps...";
+    box.classList.add("loading");
+    try {
+        const response = await fetch("http://localhost:5000/api/generateSteps", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: recipe.name, ingredients: recipe.ingredients.map(i => i.text) })
+        });
+        const data = await response.json();
+        box.classList.remove("loading");
+        box.innerText = "";
+        let i = 0;
+        function typing() {
+            if (i < data.steps.length) { box.innerText += data.steps.charAt(i); i++; setTimeout(typing, 15); }
+        }
+        typing();
+    } catch (err) { box.classList.remove("loading"); box.innerText = "Error loading AI steps."; }
+}
+</script>
+</body>
+</html>
