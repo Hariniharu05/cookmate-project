@@ -19,5 +19,13 @@
   "main": "script.js",
   "keywords": [],
   "author": "",
-  "license": "ISC"
+  "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Hariniharu05/cookmate-project.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Hariniharu05/cookmate-project/issues"
+  },
+  "homepage": "https://github.com/Hariniharu05/cookmate-project#readme"
 }
